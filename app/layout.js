@@ -1,6 +1,8 @@
+import { Suspense } from 'react'
 import { Inter, Cinzel } from 'next/font/google'
 import Script from 'next/script'
 import { Analytics } from '@vercel/analytics/next'
+import GoogleAnalyticsTracker from './nopage/components/GoogleAnalyticsTracker'
 
 import './globals.css'
 
@@ -108,6 +110,10 @@ export default function RootLayout({ children }) {
 
           </div>
         </CartProvider>
+
+        <Suspense fallback={null}>
+          <GoogleAnalyticsTracker />
+        </Suspense>
 
         <Analytics />
 

@@ -6,8 +6,8 @@ import Link from "next/link";
 import { XMarkIcon, PlusIcon, MinusIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState, useCallback, useMemo } from "react";
 
-/* ---------- WhatsApp number from environment variable ---------- */
-const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/\D/g, "");
+/* ---------- WhatsApp number (env override or existing store number) ---------- */
+const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "916353974557").replace(/\D/g, "");
 
 const Skeleton = ({ className }) => (
   <div className={`animate-pulse bg-gray-200 rounded-lg relative overflow-hidden ${className}`}>

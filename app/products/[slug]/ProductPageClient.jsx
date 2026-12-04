@@ -11,7 +11,7 @@ import { useGoogleAuth } from "../../nopage/components/useGoogleAuth";
 import Link from "next/link";
 
 /* ---------- WHATSAPP CONFIG ---------- */
-const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/\D/g, "");
+const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "916353974557").replace(/\D/g, "");
 
 /* ---------- DISCOUNT CONFIG ---------- */
 const DISCOUNT_PERCENT = 0;

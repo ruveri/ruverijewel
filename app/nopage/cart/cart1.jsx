@@ -188,6 +188,8 @@ export default function CartPage() {
                 return (
                   <div key={item.id} className="relative bg-white rounded-xl shadow-sm p-4">
                     <button
+                      type="button"
+                      aria-label={`Remove ${productData?.productName || item.productName || "item"} from cart`}
                       onClick={() => updateQuantity(item.id, 0)}
                       className="absolute top-2 right-2 text-red-700 bg-white rounded-full p-1 hidden md:block"
                     >
@@ -207,6 +209,8 @@ export default function CartPage() {
                           <Skeleton className="w-full h-full" />
                         )}
                         <button
+                          type="button"
+                          aria-label={`Remove ${productData?.productName || item.productName || "item"} from cart`}
                           onClick={() => updateQuantity(item.id, 0)}
                           className="absolute top-2 right-2 text-red-700 bg-white rounded-full p-1 md:hidden"
                         >
@@ -253,11 +257,11 @@ export default function CartPage() {
                             </div>
                           )}
                           <div className="flex items-center gap-2 border-2 border-black rounded-lg px-2">
-                            <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="p-1 text-black">
+                            <button type="button" aria-label="Decrease quantity" onClick={() => updateQuantity(item.id, item.quantity - 1)} className="p-1 text-black">
                               <MinusIcon className="h-4 w-4" />
                             </button>
                             <span className="text-lg font-medium w-6 text-center">{item.quantity}</span>
-                            <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="p-1 text-black">
+                            <button type="button" aria-label="Increase quantity" onClick={() => updateQuantity(item.id, item.quantity + 1)} className="p-1 text-black">
                               <PlusIcon className="h-4 w-4" />
                             </button>
                           </div>
@@ -329,11 +333,11 @@ export default function CartPage() {
                             </div>
                           )}
                           <div className="flex items-center gap-3 border-2 border-black rounded-lg px-3">
-                            <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="p-1 text-black">
+                            <button type="button" aria-label="Decrease quantity" onClick={() => updateQuantity(item.id, item.quantity - 1)} className="p-1 text-black">
                               <MinusIcon className="h-5 w-5" />
                             </button>
                             <span className="text-lg font-medium w-8 text-center">{item.quantity}</span>
-                            <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="p-1 text-black">
+                            <button type="button" aria-label="Increase quantity" onClick={() => updateQuantity(item.id, item.quantity + 1)} className="p-1 text-black">
                               <PlusIcon className="h-5 w-5" />
                             </button>
                           </div>

@@ -17,30 +17,6 @@ const imageZoom = {
 };
 
 export default function CategoryBanner() {
-  const [showComponent, setShowComponent] = useState(false);
-
-  useEffect(() => {
-    // Only delay on mobile (screen width < 768px)
-    if (window.innerWidth < 768) {
-      const timer = setTimeout(() => {
-        setShowComponent(true);
-      }, 2000); // 1 second delay
-      return () => clearTimeout(timer);
-    } else {
-      // Show immediately on desktop
-      setShowComponent(true);
-    }
-  }, []);
-
-  if (!showComponent) {
-    return (
-      <section className="w-full grid grid-cols-2 bg-back">
-        <div className="h-[30vh] md:h-[70vh]" />
-        <div className="h-[30vh] md:h-[70vh]" />
-      </section>
-    );
-  } // Blank screen until state is true
-
   return (
     <section className="bg-[#FFF5F5] w-full grid grid-cols-2 overflow-hidden">
       

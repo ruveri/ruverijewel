@@ -10,17 +10,15 @@ export default function Home() {
       <motion.div
         className="absolute inset-0"
         initial={{
-          opacity: 0,
-          y: "100%",
-          scale: 1.25,
+          opacity: 1,
+          scale: 1.03,
         }}
         animate={{
           opacity: 1,
-          y: "0%",
           scale: 1,
         }}
         transition={{
-          duration: 1.2,
+          duration: 0.8,
           ease: [0.22, 1, 0.36, 1],
         }}
       >

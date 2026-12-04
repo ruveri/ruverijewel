@@ -124,6 +124,8 @@ export default function Navbar() {
                         <div ref={searchRef} className="absolute right-4">
                             <div className="relative">
                                 <button
+                                    type="button"
+                                    aria-label="Toggle search"
                                     onClick={() => setShowSearch(!showSearch)}
                                     className="hover:scale-110 transform transition p-1"
                                 >

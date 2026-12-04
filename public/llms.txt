@@ -1,0 +1,27 @@
+# Ruveri Jewel
+
+> Ruveri Jewel is an online fine jewelry brand offering rings, bangles, bracelets, earrings, necklaces, pendants, men's, kids', and spiritual jewelry crafted in gold (9K, 14K, 18K), 925 silver, lab-grown diamonds, and moissanite.
+
+Website: https://ruverijewel.com
+Sitemap: https://ruverijewel.com/sitemap.xml
+
+## Jewelry Collections
+- [Rings](https://ruverijewel.com/rings): Gold, silver, and diamond rings.
+- [Bangles](https://ruverijewel.com/bangles): Gold, silver, and diamond bangles.
+- [Bracelets](https://ruverijewel.com/bracelets): Gold, silver, and diamond bracelets.
+- [Earrings](https://ruverijewel.com/earrings): Gold, silver, and diamond earrings.
+- [Necklaces](https://ruverijewel.com/necklace): Gold, silver, and diamond necklaces.
+- [Pendants](https://ruverijewel.com/pendents): Gold, silver, and diamond pendants.
+- [Men Collection](https://ruverijewel.com/mencollections): Men's rings, chains, and bracelets.
+- [Kids Collection](https://ruverijewel.com/kidscollections): Kids' rings, earrings, bracelets, and pendants.
+- [Spiritual Collection](https://ruverijewel.com/spiritual): Spiritual and symbolic jewelry pieces.
+
+## Brand & Policies
+- [About Ruveri Jewel](https://ruverijewel.com/about-us): Brand story and craftsmanship overview.
+- [Certificates](https://ruverijewel.com/certificates): Authenticity and hallmarking certificates.
+- [Contact Us](https://ruverijewel.com/contact-us): Customer support and custom order inquiries.
+- [Shipping & Delivery](https://ruverijewel.com/shipping-and-delivery): Processing and delivery timelines.
+- [Exchange Policy](https://ruverijewel.com/exchange-policy): Exchange guidelines.
+- [Cancellation & Refund](https://ruverijewel.com/cancellation-and-refund): Order cancellation and refund terms.
+- [Privacy Policy](https://ruverijewel.com/privacy-policy): Privacy practices.
+- [Terms & Conditions](https://ruverijewel.com/terms-and-conditions): Terms of service.

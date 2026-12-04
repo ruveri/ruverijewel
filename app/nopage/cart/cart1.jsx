@@ -4,10 +4,10 @@ import { motion } from "framer-motion";
 import { useCart } from "../context/CartContext";
 import Link from "next/link";
 import { XMarkIcon, PlusIcon, MinusIcon } from "@heroicons/react/24/outline";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 
-/* ---------- WhatsApp number (same as product detail page) ---------- */
-const WHATSAPP_NUMBER = "916353974557";
+/* ---------- WhatsApp number from environment variable ---------- */
+const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/\D/g, "");
 
 const Skeleton = ({ className }) => (
   <div className={`animate-pulse bg-gray-200 rounded-lg relative overflow-hidden ${className}`}>
@@ -20,25 +20,35 @@ export default function CartPage() {
 
   const [products, setProducts] = useState({});
   const [loading, setLoading] = useState(true);
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
 
-  const cart = cartContext?.cart || {};
+  const cart = useMemo(() => cartContext?.cart || {}, [cartContext?.cart]);
   const updateQuantity = cartContext?.updateQuantity;
   const getTotalItems = cartContext?.getTotalItems;
 
   const cartItems = Object.values(cart);
 
   // ── Fetch all cart products with selected currency ──────────────────────
-  const fetchProducts = async () => {
-    if (!cartItems.length) { setLoading(false); return; }
+  const fetchProducts = useCallback(async () => {
+    const items = Object.values(cart);
+    if (!items.length) { setLoading(false); return; }
     try {
       const currency = localStorage.getItem("currency") || "INR";
       const productData = {};
-      for (const item of cartItems) {
-        const res = await fetch(`/api/products/fetch/${item.id}?currency=${currency}`, {
-          headers: { "x-api-key": process.env.NEXT_PUBLIC_API_KEY },
-        });
-        const data = await res.json();
-        productData[item.id] = data;
+      for (const item of items) {
+        try {
+          const res = await fetch(`/api/products/fetch/${item.id}?currency=${currency}`, {
+            headers: { "x-api-key": process.env.NEXT_PUBLIC_API_KEY || "" },
+          });
+          if (res.ok) {
+            const data = await res.json();
+            productData[item.id] = data;
+          }
+        } catch {
+          // Fall back to stored cart item metadata if API is unavailable
+        }
       }
       setProducts(productData);
     } catch (error) {
@@ -46,18 +56,18 @@ export default function CartPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [cart]);
 
   useEffect(() => {
     fetchProducts();
-  }, [cart]);
+  }, [fetchProducts]);
 
   // Re-fetch when currency changes from navbar
   useEffect(() => {
     const handler = () => fetchProducts();
     window.addEventListener("currencyChange", handler);
     return () => window.removeEventListener("currencyChange", handler);
-  }, [cart]);
+  }, [fetchProducts]);
 
   if (!cartContext) return null;
 
@@ -82,35 +92,49 @@ export default function CartPage() {
 
   // ── Build a single WhatsApp message listing every item in the cart ──────
   const buildCartWhatsappUrl = () => {
-    const lines = cartItems.map((item, idx) => {
+    if (!WHATSAPP_NUMBER) return "";
+
+    const productLines = cartItems.map((item, idx) => {
       const productData = products[item.id];
       const name = productData?.productName || item.productName || "Item";
-      const sym = productData?.currencySymbol || "₹";
-      const code = productData?.currencyCode || "INR";
-      const unitPrice = productData?.totalPrice ?? item.price;
+      const sym = productData?.currencySymbol || currencySymbol;
+      const code = productData?.currencyCode || currencyCode;
+      const unitPrice = productData?.totalPrice ?? item.price ?? 0;
       const lineTotal = unitPrice * item.quantity;
 
-      const sizeText = item.size ? `\n  Size: ${item.size}` : "";
-      const diamondText = item.diamondType
-        ? `\n  Diamond: ${
-            item.diamondType === "natural"
-              ? "Natural Diamond"
-              : item.diamondType === "lab_grown"
-              ? "Lab Grown Diamond"
-              : "Moissanite"
-          }`
-        : "";
-      const priceText = `${sym}${formatPrice(lineTotal, code)}`;
-
-      return `${idx + 1}. *${name}*${item.quantity > 1 ? ` ×${item.quantity}` : ""}${sizeText}${diamondText}\n  Price: ${priceText}`;
+      const lines = [
+        `${idx + 1}. ${name}`,
+        `   - Selected size: ${item.size || "Standard"}`,
+        `   - Quantity: ${item.quantity}`,
+        `   - Unit price: ${sym}${formatPrice(unitPrice, code)}`,
+        `   - Subtotal: ${sym}${formatPrice(lineTotal, code)}`,
+      ];
+      if (item.diamondType) {
+        const diamondLabel =
+          item.diamondType === "natural"
+            ? "Natural Diamond"
+            : item.diamondType === "lab_grown"
+            ? "Lab Grown Diamond"
+            : "Moissanite";
+        lines.push(`   - Diamond: ${diamondLabel}`);
+      }
+      return lines.join("\n");
     });
 
-    const message =
-      `Hi! I'd like to place an order for the following items:\n\n` +
-      lines.join("\n\n") +
-      `\n\n*Estimated Total:* ${currencySymbol}${formattedSubtotal}\n\n` +
-      `${typeof window !== "undefined" ? window.location.href : ""}\n\n` +
-      `Please help me proceed with checkout.`;
+    const message = [
+      "RUVERI JEWEL — NEW ORDER",
+      "",
+      `Customer Name: ${customerName.trim() || "Not provided"}`,
+      `Customer Phone: ${customerPhone.trim() || "Not provided"}`,
+      "Products:",
+      productLines.join("\n"),
+      "",
+      `Total Amount: ${currencySymbol}${formattedSubtotal}`,
+      `Selected Currency: ${currencyCode}`,
+      `Delivery Address: ${deliveryAddress.trim() || "Not provided"}`,
+      "",
+      "Please confirm availability and delivery details.",
+    ].join("\n");
 
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   };
@@ -373,19 +397,53 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <motion.a
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                href={buildCartWhatsappUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full bg-[#25D366] text-white py-3 rounded-lg mt-6 hover:bg-[#1ebe5d] transition-colors flex items-center justify-center gap-3 font-semibold text-lg tracking-wide"
-              >
-                <svg className="w-6 h-6 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                </svg>
-                Order on WhatsApp
-              </motion.a>
+              {/* Customer details for WhatsApp order */}
+              <div className="mt-4 pt-4 border-t space-y-2.5">
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Your Name (optional)"
+                  aria-label="Customer Name"
+                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-black"
+                />
+                <input
+                  type="tel"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  placeholder="Phone Number (optional)"
+                  aria-label="Customer Phone"
+                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-black"
+                />
+                <textarea
+                  rows={2}
+                  value={deliveryAddress}
+                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                  placeholder="Delivery Address (optional)"
+                  aria-label="Delivery Address"
+                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-black resize-none"
+                />
+              </div>
+
+              {WHATSAPP_NUMBER ? (
+                <motion.a
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  href={buildCartWhatsappUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full bg-[#25D366] text-white py-3 rounded-lg mt-6 hover:bg-[#1ebe5d] transition-colors flex items-center justify-center gap-3 font-semibold text-lg tracking-wide"
+                >
+                  <svg className="w-6 h-6 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                  </svg>
+                  Order on WhatsApp
+                </motion.a>
+              ) : (
+                <div className="mt-6 p-3 rounded-lg border border-amber-200 bg-amber-50 text-xs text-amber-800 text-center">
+                  WhatsApp ordering is not configured. Please set <code className="font-mono">NEXT_PUBLIC_WHATSAPP_NUMBER</code> in your environment variables.
+                </div>
+              )}
 
               <p className="text-center text-xs text-gray-500 mt-3">You&apos;ll be redirected to WhatsApp to confirm your order</p>
             </div>

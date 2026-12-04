@@ -10,10 +10,33 @@ export function CartProvider({ children }) {
   const hasUserLoggedInRef = useRef(false);
   const unloadHandlerRef = useRef(null); // Ref to store the unload handler
 
-  // Load cart from localStorage on initial load
+  // Load and validate cart from localStorage on initial load
   useEffect(() => {
-    const savedCart = JSON.parse(localStorage.getItem("cart")) || {};
-    setCart(savedCart);
+    try {
+      const raw = localStorage.getItem("cart");
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const validated = {};
+        for (const [key, item] of Object.entries(parsed)) {
+          if (
+            item &&
+            typeof item === "object" &&
+            typeof item.quantity === "number" &&
+            item.quantity > 0
+          ) {
+            validated[key] = {
+              ...item,
+              id: item.id || key,
+              price: Number(item.price) || 0,
+            };
+          }
+        }
+        setCart(validated);
+      }
+    } catch {
+      localStorage.removeItem("cart");
+    }
   }, []);
 
   // Save cart to localStorage when cart changes and handle save logic

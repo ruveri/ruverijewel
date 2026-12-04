@@ -62,6 +62,13 @@ module.exports = {
       }
     } catch (err) {
       console.warn("next-sitemap: could not fetch dynamic product paths:", err.message);
+    } finally {
+      try {
+        const mongoose = require("mongoose");
+        if (mongoose.connection.readyState !== 0) {
+          await mongoose.disconnect();
+        }
+      } catch {}
     }
 
     return paths;

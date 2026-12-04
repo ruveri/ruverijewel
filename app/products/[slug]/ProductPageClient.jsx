@@ -10,6 +10,9 @@ import { HeartIcon as HeartSolid } from "@heroicons/react/24/solid";
 import { useGoogleAuth } from "../../nopage/components/useGoogleAuth";
 import Link from "next/link";
 
+/* ---------- WHATSAPP CONFIG ---------- */
+const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/\D/g, "");
+
 /* ---------- DISCOUNT CONFIG ---------- */
 const DISCOUNT_PERCENT = 0;
 const getDiscountedPrice = (price) => Math.round((Number(price) || 0) * (1 - DISCOUNT_PERCENT / 100));
@@ -367,12 +370,18 @@ const SizeSelector = ({ category, selectedSize, onSelectSize, sizeError, whatsap
 
               <div className="border-t border-gray-100 px-5 py-4 bg-gray-50 flex-shrink-0">
                 <p className="text-xs text-gray-500 text-center leading-relaxed">
-                  Not sure about your size?{" "}
-                  <Link href={`https://wa.me/916353974557?text=${encodeURIComponent("Hi! I need help finding my size for a Ruveri Jewel product.")}`}
-                    target="_blank" rel="noopener noreferrer"
-                    className="text-black font-semibold underline underline-offset-2">
-                    Ask our expert on WhatsApp
-                  </Link>
+                  {WHATSAPP_NUMBER ? (
+                    <>
+                      Not sure about your size?{" "}
+                      <Link href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi! I need help finding my size for a Ruveri Jewel product.")}`}
+                        target="_blank" rel="noopener noreferrer"
+                        className="text-black font-semibold underline underline-offset-2">
+                        Ask our expert on WhatsApp
+                      </Link>
+                    </>
+                  ) : (
+                    "WhatsApp support is not configured."
+                  )}
                 </p>
               </div>
             </motion.div>
@@ -388,9 +397,13 @@ const ConnectWithExpert = ({ product }) => {
   const [url, setUrl] = useState("");
 
   useEffect(() => {
+    if (!WHATSAPP_NUMBER) {
+      setUrl("");
+      return;
+    }
     const productUrl = window.location.href;
     const message = `Hi! I would like to enquire about this product from Ruveri Jewel.\n\n*${product?.productName || "Product"}*\n${productUrl}\n\nCould you please help me with more details?`;
-    setUrl(`https://wa.me/916353974557?text=${encodeURIComponent(message)}`);
+    setUrl(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`);
   }, [product]);
 
   if (!url) return null;
@@ -737,7 +750,7 @@ export default function ProductDetail() {
 
   // Build WhatsApp MTO URL with size + diamond type + discounted price
   const buildMtoWhatsappUrl = () => {
-    if (!product) return "";
+    if (!product || !WHATSAPP_NUMBER) return "";
     const hasDiamond = Number(product.diamondWeight) > 0;
     const sizeText = requiresSize(product.category) && selectedSize ? `\nSize: ${selectedSize}` : "";
     const diamondText = hasDiamond && selectedDiamondType
@@ -758,7 +771,7 @@ export default function ProductDetail() {
     const priceText = `${sym}${originalPrice.toLocaleString()}`;
 
     const message = `Hi! I'd like to place a Make to Order for:\n\n*${product.productName}*${sizeText}${diamondText}\nPrice: ${priceText}\n${typeof window !== "undefined" ? window.location.href : ""}\n\nPlease help me proceed.`;
-    return `https://wa.me/916353974557?text=${encodeURIComponent(message)}`;
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   };
 
   const mtoWhatsappUrl = buildMtoWhatsappUrl();

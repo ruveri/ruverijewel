@@ -1,5 +1,6 @@
 import { Inter, Cinzel } from 'next/font/google'
 import Script from 'next/script'
+import { Analytics } from '@vercel/analytics/next'
 
 import './globals.css'
 
@@ -100,6 +101,8 @@ export default function RootLayout({ children }) {
 
           </div>
         </CartProvider>
+
+        <Analytics />
 
       </body>
     </html>

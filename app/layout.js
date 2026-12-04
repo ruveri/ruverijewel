@@ -68,6 +68,12 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`bg-[#FFF5F5] ci ${cinzel.variable}`}>
       <body className={inter.className}>
 
+        {/* Google Tag Manager (GTM-MD26TZVP) */}
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-MD26TZVP"
+          strategy="lazyOnload"
+        />
+
         {/* Google Ads Google Tag */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=AW-17274749876"
